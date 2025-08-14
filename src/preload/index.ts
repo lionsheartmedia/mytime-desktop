@@ -8,19 +8,20 @@ const api = {}
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
 // eslint-disable-next-line no-constant-condition
-if (process.contextIsolated || true) {
+if (process.contextIsolated) {
     try {
         contextBridge.exposeInMainWorld('electron', electronAPI)
         contextBridge.exposeInMainWorld('api', api)
         contextBridge.exposeInMainWorld('electronAPI', {
             onStartTimer: (callback) =>
-                ipcRenderer.on('startTimer', (_event, value) => callback(value)),
+                ipcRenderer.on('startTimer', () => callback()),
             onStopTimer: (callback) =>
-                ipcRenderer.on('stopTimer', (_event, value) => callback(value)),
+                ipcRenderer.on('stopTimer', () => callback()),
             startTimer: () => ipcRenderer.send('startTimer'),
             stopTimer: () => ipcRenderer.send('stopTimer'),
-            updateAvailable: () => ipcRenderer.send('updateAvailable'),
-            updateNotAvailable: () => ipcRenderer.send('updateNotAvailable'),
+            onUpdateAvailable: (callback) => ipcRenderer.on('updateAvailable', () => callback()),
+            onUpdateNotAvailable: (callback) =>
+                ipcRenderer.on('updateNotAvailable', () => callback()),
         })
     } catch (error) {
         console.error(error)
@@ -30,4 +31,16 @@ if (process.contextIsolated || true) {
     window.electron = electronAPI
     // @ts-ignore (define in dts)
     window.api = api
+    // @ts-ignore (define in dts)
+    window.electronAPI = {
+        onStartTimer: (callback) =>
+            ipcRenderer.on('startTimer', () => callback()),
+        onStopTimer: (callback) =>
+            ipcRenderer.on('stopTimer', () => callback()),
+        startTimer: () => ipcRenderer.send('startTimer'),
+        stopTimer: () => ipcRenderer.send('stopTimer'),
+        onUpdateAvailable: (callback) => ipcRenderer.on('updateAvailable', () => callback()),
+        onUpdateNotAvailable: (callback) =>
+            ipcRenderer.on('updateNotAvailable', () => callback()),
+    }
 }

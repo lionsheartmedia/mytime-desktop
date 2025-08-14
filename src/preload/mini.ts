@@ -24,4 +24,10 @@ if (process.contextIsolated) {
     window.electron = electronAPI
     // @ts-ignore (define in dts)
     window.api = api
+    // @ts-ignore (define in dts)
+    window.electronAPI = {
+        startTimer: () => ipcRenderer.send('startTimer'),
+        stopTimer: () => ipcRenderer.send('stopTimer'),
+        showMainWindow: () => ipcRenderer.send('showMainWindow'),
+    }
 }

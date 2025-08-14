@@ -54,17 +54,23 @@ export function initializeTray(mainWindow: Electron.BrowserWindow) {
 
 export function registerTrayListeners(tray: Tray, mainWindow: BrowserWindow) {
     ipcMain.on('updateTrayState', (_, serializedTimeEntry: string) => {
-        if (serializedTimeEntry) {
-            const timeEntry = JSON.parse(serializedTimeEntry) as TimeEntry
-            if (timeEntry && timeEntry.start && timeEntry.start !== '') {
-                tray.setImage(nativeImage.createFromPath(activeTrayIcon))
-                tray.setToolTip('solidtime - Timer is running')
-                tray.setContextMenu(buildMenu(mainWindow, timeEntry))
-            } else {
-                tray.setImage(nativeImage.createFromPath(inactiveTrayIcon))
-                tray.setToolTip('solidtime - Timer is stopped')
-                tray.setContextMenu(buildMenu(mainWindow, timeEntry))
+        try {
+            if (serializedTimeEntry) {
+                const timeEntry = JSON.parse(serializedTimeEntry) as TimeEntry
+                if (timeEntry && timeEntry.start && timeEntry.start !== '') {
+                    tray.setImage(nativeImage.createFromPath(activeTrayIcon))
+                    tray.setToolTip('solidtime - Timer is running')
+                    tray.setContextMenu(buildMenu(mainWindow, timeEntry))
+                } else {
+                    tray.setImage(nativeImage.createFromPath(inactiveTrayIcon))
+                    tray.setToolTip('solidtime - Timer is stopped')
+                    tray.setContextMenu(buildMenu(mainWindow, timeEntry))
+                }
             }
+        } catch (error) {
+            tray.setImage(nativeImage.createFromPath(inactiveTrayIcon))
+            tray.setToolTip('solidtime')
+            tray.setContextMenu(buildMenu(mainWindow, null))
         }
     })
 }

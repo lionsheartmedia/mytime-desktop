@@ -15,6 +15,8 @@ export function initializeMiniWindow(icon: string) {
         webPreferences: {
             preload: join(__dirname, '../preload/mini.mjs'),
             sandbox: false,
+            contextIsolation: true,
+            nodeIntegration: false,
         },
     })
     miniWindow.setAutoHideMenuBar(true)
