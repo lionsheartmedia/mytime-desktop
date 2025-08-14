@@ -8,15 +8,15 @@ const api = {}
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
 // eslint-disable-next-line no-constant-condition
-if (process.contextIsolated || true) {
+if (process.contextIsolated) {
     try {
         contextBridge.exposeInMainWorld('electron', electronAPI)
         contextBridge.exposeInMainWorld('api', api)
         contextBridge.exposeInMainWorld('electronAPI', {
             onStartTimer: (callback) =>
-                ipcRenderer.on('startTimer', (_event, value) => callback(value)),
+                ipcRenderer.on('startTimer', () => callback()),
             onStopTimer: (callback) =>
-                ipcRenderer.on('stopTimer', (_event, value) => callback(value)),
+                ipcRenderer.on('stopTimer', () => callback()),
             onOpenDeeplink: (callback) =>
                 ipcRenderer.on('openDeeplink', (_event, value) => callback(value)),
             showMiniWindow: () => ipcRenderer.send('showMiniWindow'),
@@ -39,4 +39,24 @@ if (process.contextIsolated || true) {
     window.electron = electronAPI
     // @ts-ignore (define in dts)
     window.api = api
+    // @ts-ignore (define in dts)
+    window.electronAPI = {
+        onStartTimer: (callback) =>
+            ipcRenderer.on('startTimer', () => callback()),
+        onStopTimer: (callback) =>
+            ipcRenderer.on('stopTimer', () => callback()),
+        onOpenDeeplink: (callback) =>
+            ipcRenderer.on('openDeeplink', (_event, value) => callback(value)),
+        showMiniWindow: () => ipcRenderer.send('showMiniWindow'),
+        hideMiniWindow: () => ipcRenderer.send('hideMiniWindow'),
+        showMainWindow: () => ipcRenderer.send('showMainWindow'),
+        triggerUpdate: () => ipcRenderer.send('triggerUpdate'),
+        onUpdateAvailable: (callback) => ipcRenderer.on('updateAvailable', () => callback()),
+        onUpdateNotAvailable: (callback) =>
+            ipcRenderer.on('updateNotAvailable', () => callback()),
+        onAutoUpdaterError: (callback) =>
+            ipcRenderer.on('updateError', (_event, value) => callback(value)),
+        updateTrayState: (timeEntry: string) => ipcRenderer.send('updateTrayState', timeEntry),
+        updateAutoUpdater: () => ipcRenderer.send('updateAutoUpdater'),
+    }
 }

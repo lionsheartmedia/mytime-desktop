@@ -16,6 +16,8 @@ export function initializeMainWindow(icon: string) {
         webPreferences: {
             preload: join(__dirname, '../preload/main.mjs'),
             sandbox: false,
+            contextIsolation: true,
+            nodeIntegration: false,
         },
     })
 

@@ -15,7 +15,7 @@ export function getAutoUpdater(): AppUpdater {
 export function initializeAutoUpdater() {
     getAutoUpdater().autoDownload = false
     getAutoUpdater().autoInstallOnAppQuit = false
-    getAutoUpdater().allowDowngrade = true
+    getAutoUpdater().allowDowngrade = false
 }
 
 export function registerAutoUpdateListeners(mainWindow: Electron.BrowserWindow) {
